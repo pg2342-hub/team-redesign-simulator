@@ -16,7 +16,7 @@ const r2 = (v) => Math.round(v * 100) / 100;
 for (const [name, cfg] of Object.entries(cases)) {
   const r = run(data, cfg);
   const pick = (x) => ({ hoursPerWeek: r2(x.hoursPerWeek), savedPerWeek: r2(x.savedPerWeek), savedShare: r2(x.savedShare),
-    surgeWeeks: x.surgeWeeks, agentItemsPerWeek: r2(x.agentItems), heldPerWeek: r2(x.heldItems),
+    surgeWeeks: x.surgeWeeks, peakWeek: r2(x.peakWeek), wrongBy: Object.fromEntries(Object.entries(x.wrongBy || {}).map(([k, v]) => [k, r2(v)])), agentItemsPerWeek: r2(x.agentItems), heldPerWeek: r2(x.heldItems),
     clearedPerWeek: r2(x.cleared), wrongPerWeek: r2(x.wrong), wrongRate: r2(x.wrongRate) });
   out.scenarios[name] = { cfg: { ...cfg, assign: Object.keys(cfg.assign).filter((k) => cfg.assign[k]) },
     usualHours: r2(r.usualHours), weeks: r.weeks, today: pick(r.today), draft: pick(r.draft), clear: pick(r.clear) };

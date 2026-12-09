@@ -14,6 +14,7 @@
     const n = data.weeks.length;
     const hours = data.other_hours.slice();
     let agentItems = 0, heldItems = 0, cleared = 0, wrong = 0, caught = 0;
+    const wrongBy = {};
     const perStep = [];
     for (const s of data.steps) {
       const on = !!cfg.assign[s.key];
@@ -32,6 +33,7 @@
               h += bh * cfg.spot;
               agentItems += bi; cleared += bi;
               wrong += bb * (1 - cfg.spot); caught += bb * cfg.spot;
+              wrongBy[s.key] = (wrongBy[s.key] || 0) + bb * (1 - cfg.spot);
             } else {
               // held for the team: the agent still drafts, a person reviews and decides
               h += bh * cfg.review; heldItems += bi; agentItems += bi;
@@ -47,7 +49,8 @@
       }
       perStep.push({ key: s.key, hoursPerWeek: stepHours / n });
     }
-    return { hours, perStep, agentItems: agentItems / n, heldItems: heldItems / n,
+    for (const k in wrongBy) wrongBy[k] /= n;
+    return { hours, perStep, wrongBy, agentItems: agentItems / n, heldItems: heldItems / n,
              cleared: cleared / n, wrong: wrong / n, caught: caught / n,
              wrongRate: cleared ? wrong / cleared : 0 };
   }
@@ -64,6 +67,7 @@
       r.savedPerWeek = sum(today.hours) / n - r.hoursPerWeek;
       r.savedShare = r.savedPerWeek / (sum(today.hours) / n);
       r.surgeWeeks = r.hours.filter((h) => h > line).length;
+      r.peakWeek = Math.max(...r.hours);
       out[name] = r;
     }
     return out;

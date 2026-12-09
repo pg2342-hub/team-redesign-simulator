@@ -11,7 +11,8 @@ Rework labels:
 - W_Call incomplete files: after the documents come back and are checked again, another
   call for missing documents follows (the first request did not get everything).
 Scores are cross-fitted by month: each month is scored by a model trained on the other months,
-so no item is scored by a model that saw it.
+so no item is scored by a model that saw it. The other months include later ones, so this is a
+held-out check, not a forecast. Every feature is known when the item arrives.
 """
 
 from __future__ import annotations
@@ -26,7 +27,7 @@ from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.metrics import roc_auc_score
 
 SCORED = ["W_Validate application", "W_Call incomplete files"]
-FEATS = ["goal", "app_type", "amount", "credit_score", "first_offer_amount", "n_offers",
+FEATS = ["goal", "app_type", "amount", "credit_score", "first_offer_amount", "n_offers",  # offers made before the item
          "prior_inc", "prior_val", "age_d", "hour", "dow"]
 
 
@@ -65,7 +66,15 @@ def main(d: str):
     g = w.groupby("case").type
     w["prior_inc"] = g.transform(lambda s: (s == "W_Call incomplete files").cumsum().shift(fill_value=0))
     w["prior_val"] = g.transform(lambda s: (s == "W_Validate application").cumsum().shift(fill_value=0))
-    w = w.join(c[["created", "goal", "app_type", "amount", "credit_score", "first_offer_amount", "n_offers"]], on="case")
+    w = w.join(c[["created", "goal", "app_type", "amount"]], on="case")
+    # offer facts as they stood when the item arrived (never offers made later)
+    o = pd.read_csv(d / "offers.csv").sort_values(["case", "time"])
+    first = o.groupby("case").first()
+    w = w.join(first[["time", "credit_score", "offered_amount"]].rename(columns={"time": "first_offer_time", "offered_amount": "first_offer_amount"}), on="case")
+    known = w.first_offer_time <= w.ready
+    w.loc[~known, ["credit_score", "first_offer_amount"]] = np.nan
+    ot = o.groupby("case").time.apply(np.array)
+    w["n_offers"] = [int((ot.get(cid, np.array([])) <= r).sum()) for cid, r in zip(w.case, w.ready)]
     w["age_d"] = (w.ready - w.created) / 1440
     w["hour"] = ((w.ready / 60) % 24).astype(int)
     w["dow"] = ((w.ready / 1440).astype(int) + 4) % 7  # 2016-01-01 was a Friday

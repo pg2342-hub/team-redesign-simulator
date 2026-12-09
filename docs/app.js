@@ -16,12 +16,13 @@
   $("facts").innerHTML = [
     [pct(f.apps_with_missing_docs_share), `of ${fmt(f.applications)} applications needed at least one call for missing documents`],
     [`${f.funded_days_with_loop} vs ${f.funded_days_without_loop}`, "median days to a funded loan with and without that loop"],
-    [pct(f.missing_doc_share), `of ${fmt(f.hands_on_hours)} hands-on hours went to calls for missing documents`],
+    [pct(f.missing_doc_share), `of ${fmt(f.hands_on_hours)} logged working hours went to calls for missing documents`],
   ].map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join("");
 
   // why clearing is unsafe
   const mv = data.model["W_Validate application"];
-  $("safep").innerHTML = `The model can rank document checks by risk (AUC ${fmt(mv.auc, 2)}), but not well enough to skip a person. In the real log, ${pct(mv.base_rate)} of checks were followed by a call for missing documents. Even the safest tenth the model could pick came back incomplete ${pct(mv.clear_curve[0].wrong_rate)} of the time. The fields a bank's systems record cannot tell a complete file from an incomplete one; that takes reading the documents.`;
+  $("safep").innerHTML = `The model can rank document checks by risk (AUC ${fmt(mv.auc, 2)}), but not well enough to skip a person. In the real log, ${pct(mv.base_rate)} of checks were followed by a call for missing documents. Even the safest tenth the model could pick came back incomplete ${pct(mv.clear_curve[0].wrong_rate)} of the time. The fields in this log could not separate a complete file from an incomplete one; that likely takes reading the documents.`;
+  $("auc2").textContent = fmt(data.model["W_Call incomplete files"].auc, 2);
   $("curve").querySelector("tbody").innerHTML = mv.clear_curve.map((r) =>
     `<tr><td>Safest ${pct(r.clear_share)}</td><td class="n">${fmt(r.cleared)}</td><td class="n">${fmt(r.wrong)} (${pct(r.wrong_rate)})</td></tr>`).join("");
 
@@ -33,15 +34,21 @@
 
   function col(title, r, kind, c) {
     const rows = [
-      ["Hands-on hours saved", kind === "today" ? "none" : `${fmt(r.savedPerWeek)} h (${pct(r.savedShare)})`],
-      [`Surge weeks (over ${fmt(lastRun.surgeLine)} h)`, `${r.surgeWeeks} of ${lastRun.weeks}`],
+      ["Working hours saved", kind === "today" ? "none" : `${fmt(r.savedPerWeek)} h (${pct(r.savedShare)})`],
+      ["Busiest week", `${fmt(r.peakWeek)} h`],
     ];
     if (kind !== "today") rows.push(["Items the agent drafts or finishes, a week", fmt(r.agentItems)]);
-    if (kind === "clear") rows.push(["Finished alone, a week", fmt(r.cleared)], ["Incomplete files it passes", fmt(r.wrong)]);
+    if (kind === "clear") rows.push(["Finished alone, a week", fmt(r.cleared)],
+      ["Incomplete files it passes", fmt(r.wrongBy["W_Validate application"] || 0)],
+      ["Requests that needed a repeat", fmt(r.wrongBy["W_Call incomplete files"] || 0)]);
     let flag = "";
     if (kind === "draft") flag = `<span class="flag ok">A person approves every case</span>`;
-    if (kind === "clear") flag = r.wrong >= 0.5 ? `<span class="flag risk">${fmt(r.wrong)} incomplete files a week go out unchecked</span>`
-      : `<span class="flag ok">Nothing finished alone</span>`;
+    if (kind === "clear") {
+      const extra = r.savedPerWeek - lastRun.draft.savedPerWeek;
+      if (r.wrong < 0.5) flag = `<span class="flag ok">Nothing finished alone</span>`;
+      else if (extra < 1) flag = `<span class="flag risk">No time saved over drafting, ${fmt(r.wrong)} items a week come back</span>`;
+      else flag = `<span class="flag risk">${fmt(extra)} more hours a week, ${fmt(r.wrong)} items a week come back</span>`;
+    }
     return `<div class="col"><h3>${title}</h3><div class="big">${fmt(r.hoursPerWeek)}<small>h a week</small></div>
       <div class="kvs">${rows.map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join("")}</div>${flag}</div>`;
   }
@@ -56,12 +63,12 @@
     let g = "";
     for (let v = 0; v <= max; v += 100) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule-soft)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
     data.weeks.forEach((d, i) => { if (d.slice(8) <= "07") g += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">${new Date(d + "T00:00:00Z").toLocaleString("en-US", { month: "short", timeZone: "UTC" })}</text>`; });
-    g += `<line x1="${L}" x2="${W - R}" y1="${y(r.surgeLine)}" y2="${y(r.surgeLine)}" stroke="var(--ink-2)" stroke-dasharray="2 4"/>`;
+    g += `<line x1="${L}" x2="${W - R}" y1="${y(r.usualHours)}" y2="${y(r.usualHours)}" stroke="var(--ink-2)" stroke-dasharray="2 4"/>`;
     g += `<path d="${path(r.today.hours)}" fill="none" stroke="var(--ink)" stroke-width="2"/>`;
     g += `<path d="${path(r.draft.hours)}" fill="none" stroke="var(--green)" stroke-width="2"/>`;
     g += `<path d="${path(r.clear.hours)}" fill="none" stroke="var(--green-deep)" stroke-width="2" stroke-dasharray="6 4"/>`;
-    $("chart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Hands-on hours each week, today and under both designs">${g}</svg>
-      <div class="keys"><span><i style="border-color:var(--ink)"></i>Today</span><span><i style="border-color:var(--green)"></i>Agent drafts, person approves</span><span><i style="border-color:var(--green-deep);border-top-style:dashed"></i>Agent finishes lowest-risk cases</span><span><i style="border-color:var(--ink-2);border-top-style:dotted"></i>Surge line</span></div>`;
+    $("chart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Logged working hours each week, today and under both designs">${g}</svg>
+      <div class="keys"><span><i style="border-color:var(--ink)"></i>Today</span><span><i style="border-color:var(--green)"></i>Agent drafts, person approves</span><span><i style="border-color:var(--green-deep);border-top-style:dashed"></i>Agent finishes lowest-risk cases</span><span><i style="border-color:var(--ink-2);border-top-style:dotted"></i>Today's usual week</span></div>`;
   }
 
   let lastRun;
@@ -71,7 +78,7 @@
     $("clearv").textContent = pct(c.clearShare);
     lastRun = Redesign.run(data, c);
     const on = data.steps.filter((s) => c.assign[s.key]).length;
-    $("ohsub").textContent = on ? `Hands-on hours in an average week, ${lastRun.weeks} real weeks of 2016 replayed. A surge week is 10% above a usual week.`
+    $("ohsub").textContent = on ? `Logged working time in an average week, ${lastRun.weeks} real weeks of 2016 replayed.`
       : "No steps handed over yet. Tick a step to see the redesign.";
     $("cols").innerHTML = col("Today", lastRun.today, "today", c) +
       col("Agent drafts, a person approves every case", lastRun.draft, "draft", c) +

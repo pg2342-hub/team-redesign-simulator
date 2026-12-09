@@ -3,7 +3,7 @@
     python scripts/prep.py "data/BPI Challenge 2017.xes.gz" data/
 
 Writes data/workitems.csv (one row per piece of work a person did) and data/cases.csv
-(one row per loan application). Touch time is the time between a start or resume and the
+(one row per loan application) and data/offers.csv (one row per offer, with its time). Touch time is the time between a start or resume and the
 next suspend, complete or abort by the same work item; a single stretch is capped (see CAP_MIN)
 because the log keeps some items open overnight.
 """
@@ -69,6 +69,13 @@ def work_items(events):
         if it is None:
             continue
         if tr in ("start", "resume"):
+            if it["seg_start"] is not None:  # a second start with no pause: count the first stretch
+                d = max(0.0, t - it["seg_start"])
+                if d > CAP_MIN:
+                    d = CAP_MIN
+                    it["capped"] += 1
+                it["touch"] += d
+                it["stretches"] += 1
             if it["first_start"] is None:
                 it["first_start"] = t
             it["seg_start"] = t
@@ -95,6 +102,9 @@ def main(src: str, outdir: str):
     out = Path(outdir)
     wf = open(out / "workitems.csv", "w", newline="")
     cf = open(out / "cases.csv", "w", newline="")
+    of = open(out / "offers.csv", "w", newline="")
+    ow = csv.writer(of)
+    ow.writerow(["case", "time", "credit_score", "offered_amount"])
     ww = csv.writer(wf)
     cw = csv.writer(cf)
     ww.writerow(["case", "seq", "type", "ready", "first_start", "end", "touch_min", "stretches",
@@ -116,6 +126,7 @@ def main(src: str, outdir: str):
                 result = {"A_Pending": "funded", "A_Denied": "denied", "A_Cancelled": "cancelled"}[nm]
             if nm == "O_Create Offer":
                 n_offers += 1
+                ow.writerow([cid, round(ts(e["time:timestamp"]), 2), e.get("CreditScore"), e.get("OfferedAmount")])
                 if score is None:
                     score = e.get("CreditScore")
                     offer_amt = e.get("OfferedAmount")
@@ -132,6 +143,7 @@ def main(src: str, outdir: str):
                          i["stretches"], i["capped"], len(i["res"]), "|".join(sorted(r for r in i["res"] if r)), i["outcome"]])
         n += 1
     wf.close()
+    of.close()
     cf.close()
     print(f"{n} cases")
 
