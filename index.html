@@ -9,7 +9,7 @@
 .head{padding:8px 0 0}
 .head h1{margin:40px 0 14px}
 .head .lead{max-width:38em}
-/* verdict: the same 25 cases under the same gate, one square per case */
+
 .verdict{margin:36px 0 0;border:1px solid var(--rule);border-radius:16px;background:#f7f7f5;overflow:hidden}
 .vhead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;padding:18px 24px;border-bottom:1px solid var(--rule)}
 .vhead h2{all:unset;font:300 22px/1.2 var(--serif)}
@@ -152,18 +152,18 @@ table.t td.n{font-variant-numeric:tabular-nums}
 
 <div class="head">
 <h1>Team Redesign Simulator</h1>
-<p class="lead">Choose which steps of a loan desk's work an AI agent takes on. The simulator replays every piece of hands-on work a real bank's team did over 47 weeks and shows the team's week under two ways of handing that work over, side by side.</p>
+<p class="lead">Choose which steps of a loan desk's work an AI agent takes on. The simulator replays every piece of work a real bank's team logged over 47 weeks and shows the team's week under two ways of handing that work over, side by side.</p>
 </div>
 
 <section class="desk" id="tool" aria-label="Redesign the team">
  <div class="compose">
   <h2>Give these steps to an agent</h2>
-  <p class="sub">Hours and items are a typical week in the real log.</p>
+  <p class="sub">Hours and items are an average week in the real log.</p>
   <ul class="steplist" id="steps"></ul>
   <div class="knob">
    <label for="review">Time a person still spends approving a draft <output id="reviewv"></output></label>
    <input id="review" type="range" min="10" max="90" step="5" value="50">
-   <p>Share of today's hands-on time. Nobody knows this number yet; it is the first thing a pilot measures.</p>
+   <p>Share of today's working time. Nobody knows this number yet; it is the first thing a pilot measures.</p>
   </div>
   <div class="knob">
    <label for="clear">Document work the agent finishes alone <output id="clearv"></output></label>
@@ -181,28 +181,28 @@ table.t td.n{font-variant-numeric:tabular-nums}
 <div class="layout">
 <div class="content">
  <h2 id="log">What the real log shows</h2>
- <p class="point">Before choosing what an agent should do, look at where the team's time goes. In this log the biggest drain is not any single task; it is files that come back incomplete.</p>
+ <p class="point">Before choosing what an agent should do, look at where the team's time goes. Here a public event log stands in for a map of how the team works; a real engagement would start from what the team actually does across its apps. In this log the biggest drain is not any single task; it is files that come back incomplete.</p>
  <div class="facts" id="facts"></div>
 
  <h2 id="safe">Why the agent cannot clear files on its own yet</h2>
  <p class="point" id="safep"></p>
  <table class="t" id="curve"><thead><tr><th>Agent clears alone</th><th>Document checks cleared</th><th>Came back incomplete anyway</th></tr></thead><tbody></tbody></table>
- <p class="note">Each month is scored by a model trained on the other eleven, so no check is scored by a model that saw it. Fields used: loan goal, application type, amount requested, first offer and credit score, number of offers, earlier document loops, time the work arrived.</p>
+ <p class="note">Document checks shown; calls for missing documents behave the same way (AUC <span id="auc2"></span>). Each month is scored by a model trained on the other months, including later ones, so no check is scored by a model that saw it. Fields used, all known when the work arrived: loan goal, application type, amount requested, offers made so far with the first offer's amount and credit score, earlier document loops, time the work arrived.</p>
 
  <h2 id="how">How it works</h2>
  <div class="steps3">
-  <div><h3>1. Measure</h3><p>Every start, pause and finish in the log becomes a piece of work with its real hands-on minutes, its person and the week it happened. One stretch counts at most 60 minutes, because the log keeps some items open overnight.</p></div>
+  <div><h3>1. Measure</h3><p>Every start, pause and finish in the log becomes a piece of work with its logged working minutes, its staff ID and the week it happened. One stretch counts at most 60 minutes, because the log keeps some items open overnight.</p></div>
   <div><h3>2. Redesign</h3><p>For each step you hand over, the agent drafts every case and a person approves it, or the agent finishes the lowest-risk cases alone and drafts the rest for the team.</p></div>
-  <div><h3>3. Replay</h3><p>The same 47 weeks of real work run again under the new design, week by week, so surges and slow weeks stay where they really happened.</p></div>
+  <div><h3>3. Replay</h3><p>The same 47 weeks of real work run again under the new design, week by week, so busy and slow weeks stay where they really happened.</p></div>
  </div>
 
  <h2 id="pilot">What a pilot would settle</h2>
- <p class="point">Two numbers decide this business case, and the log cannot give either one. The first is how long a person really spends approving a draft. The second is whether an agent that reads the documents themselves can tell a complete file from an incomplete one. A two-week trial with one team, measured against the replayed baseline, answers both before anyone changes how the whole desk works.</p>
+ <p class="point">Two numbers decide this business case, and the log cannot give either one. The first is how long a person really spends approving a draft. The second is whether an agent that reads the documents themselves can tell a complete file from an incomplete one. A 30-day trial with one team, measured against an observed baseline, answers both before anyone changes how the whole desk works.</p>
 </div>
 
 <aside class="side" aria-label="About this build">
  <nav aria-label="On this page"><a href="#tool">Simulator</a><a href="#log">What the real log shows</a><a href="#safe">Why the agent cannot clear files yet</a><a href="#how">How it works</a><a href="#pilot">What a pilot would settle</a></nav>
- <div><h3>Data</h3><p>Real work from the BPI Challenge 2017 log (4TU.ResearchData, CC BY 4.0): a Dutch bank's 31,509 loan applications from 2016, with 148 anonymous staff IDs. Nothing in the replay is synthetic. Two inputs are assumptions you set with the sliders: approval time and the spot-check rate.</p></div>
+ <div><h3>Data</h3><p>Real work from the BPI Challenge 2017 log (4TU.ResearchData, CC BY 4.0): a Dutch bank's 31,509 loan applications from 2016, with 148 anonymous staff IDs. Nothing in the replay is synthetic. Two inputs are assumptions: approval time, which you set, and a fixed spot check of 1 in 10 cases the agent finishes. Working time is logged active time, capped at 60 minutes a stretch.</p></div>
  <div><h3>Run it yourself</h3><p>Python 3.11 with pandas and scikit-learn, then Node.</p><pre>python3 scripts/prep.py log.xes.gz data/
 python3 scripts/model.py data/
 python3 scripts/export.py data/ docs/data.json
