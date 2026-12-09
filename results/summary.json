@@ -1,0 +1,278 @@
+{
+ "facts": {
+  "applications": 31509,
+  "work_items": 149104,
+  "people": 148,
+  "hands_on_hours": 18925,
+  "missing_doc_hours": 3147,
+  "missing_doc_share": 0.166,
+  "apps_with_missing_docs": 15003,
+  "apps_with_missing_docs_share": 0.476,
+  "funded_days_with_loop": 16.7,
+  "funded_days_without_loop": 11.1
+ },
+ "model": {
+  "W_Validate application": {
+   "items": 39012,
+   "base_rate": 0.5909,
+   "auc": 0.6912,
+   "clear_curve": [
+    {
+     "clear_share": 0.1,
+     "cleared": 3902,
+     "wrong": 1336,
+     "wrong_rate": 0.3424
+    },
+    {
+     "clear_share": 0.2,
+     "cleared": 7803,
+     "wrong": 3026,
+     "wrong_rate": 0.3878
+    },
+    {
+     "clear_share": 0.3,
+     "cleared": 11704,
+     "wrong": 4770,
+     "wrong_rate": 0.4076
+    },
+    {
+     "clear_share": 0.4,
+     "cleared": 15605,
+     "wrong": 6600,
+     "wrong_rate": 0.4229
+    },
+    {
+     "clear_share": 0.5,
+     "cleared": 19506,
+     "wrong": 8630,
+     "wrong_rate": 0.4424
+    }
+   ]
+  },
+  "W_Call incomplete files": {
+   "items": 23055,
+   "base_rate": 0.3492,
+   "auc": 0.6301,
+   "clear_curve": [
+    {
+     "clear_share": 0.1,
+     "cleared": 2306,
+     "wrong": 514,
+     "wrong_rate": 0.2229
+    },
+    {
+     "clear_share": 0.2,
+     "cleared": 4611,
+     "wrong": 1069,
+     "wrong_rate": 0.2318
+    },
+    {
+     "clear_share": 0.3,
+     "cleared": 6917,
+     "wrong": 1660,
+     "wrong_rate": 0.24
+    },
+    {
+     "clear_share": 0.4,
+     "cleared": 9222,
+     "wrong": 2330,
+     "wrong_rate": 0.2527
+    },
+    {
+     "clear_share": 0.5,
+     "cleared": 11528,
+     "wrong": 3034,
+     "wrong_rate": 0.2632
+    }
+   ]
+  }
+ },
+ "scenarios": {
+  "default_all4": {
+   "cfg": {
+    "assign": [
+     "W_Validate application",
+     "W_Complete application",
+     "W_Call incomplete files",
+     "W_Call after offers"
+    ],
+    "review": 0.5,
+    "clearShare": 0.2,
+    "spot": 0.1
+   },
+   "usualHours": 362.99,
+   "weeks": 47,
+   "today": {
+    "hoursPerWeek": 368.16,
+    "savedPerWeek": 0,
+    "savedShare": 0,
+    "surgeWeeks": 8,
+    "agentItemsPerWeek": 0,
+    "heldPerWeek": 0,
+    "clearedPerWeek": 0,
+    "wrongPerWeek": 0,
+    "wrongRate": 0
+   },
+   "draft": {
+    "hoursPerWeek": 187.66,
+    "savedPerWeek": 180.5,
+    "savedShare": 0.49,
+    "surgeWeeks": 0,
+    "agentItemsPerWeek": 2483.57,
+    "heldPerWeek": 0,
+    "clearedPerWeek": 0,
+    "wrongPerWeek": 0,
+    "wrongRate": 0
+   },
+   "clear": {
+    "hoursPerWeek": 175.1,
+    "savedPerWeek": 193.06,
+    "savedShare": 0.52,
+    "surgeWeeks": 0,
+    "agentItemsPerWeek": 2483.57,
+    "heldPerWeek": 969.11,
+    "clearedPerWeek": 238.51,
+    "wrongPerWeek": 70.24,
+    "wrongRate": 0.29
+   }
+  },
+  "docs_only": {
+   "cfg": {
+    "assign": [
+     "W_Validate application",
+     "W_Call incomplete files"
+    ],
+    "review": 0.5,
+    "clearShare": 0.2,
+    "spot": 0.1
+   },
+   "usualHours": 362.99,
+   "weeks": 47,
+   "today": {
+    "hoursPerWeek": 368.16,
+    "savedPerWeek": 0,
+    "savedShare": 0,
+    "surgeWeeks": 8,
+    "agentItemsPerWeek": 0,
+    "heldPerWeek": 0,
+    "clearedPerWeek": 0,
+    "wrongPerWeek": 0,
+    "wrongRate": 0
+   },
+   "draft": {
+    "hoursPerWeek": 263.93,
+    "savedPerWeek": 104.22,
+    "savedShare": 0.28,
+    "surgeWeeks": 0,
+    "agentItemsPerWeek": 1207.62,
+    "heldPerWeek": 0,
+    "clearedPerWeek": 0,
+    "wrongPerWeek": 0,
+    "wrongRate": 0
+   },
+   "clear": {
+    "hoursPerWeek": 251.37,
+    "savedPerWeek": 116.78,
+    "savedShare": 0.32,
+    "surgeWeeks": 0,
+    "agentItemsPerWeek": 1207.62,
+    "heldPerWeek": 969.11,
+    "clearedPerWeek": 238.51,
+    "wrongPerWeek": 70.24,
+    "wrongRate": 0.29
+   }
+  },
+  "docs_only_review30": {
+   "cfg": {
+    "assign": [
+     "W_Validate application",
+     "W_Call incomplete files"
+    ],
+    "review": 0.3,
+    "clearShare": 0.2,
+    "spot": 0.1
+   },
+   "usualHours": 362.99,
+   "weeks": 47,
+   "today": {
+    "hoursPerWeek": 368.16,
+    "savedPerWeek": 0,
+    "savedShare": 0,
+    "surgeWeeks": 8,
+    "agentItemsPerWeek": 0,
+    "heldPerWeek": 0,
+    "clearedPerWeek": 0,
+    "wrongPerWeek": 0,
+    "wrongRate": 0
+   },
+   "draft": {
+    "hoursPerWeek": 222.24,
+    "savedPerWeek": 145.91,
+    "savedShare": 0.4,
+    "surgeWeeks": 0,
+    "agentItemsPerWeek": 1207.62,
+    "heldPerWeek": 0,
+    "clearedPerWeek": 0,
+    "wrongPerWeek": 0,
+    "wrongRate": 0
+   },
+   "clear": {
+    "hoursPerWeek": 215.96,
+    "savedPerWeek": 152.19,
+    "savedShare": 0.41,
+    "surgeWeeks": 0,
+    "agentItemsPerWeek": 1207.62,
+    "heldPerWeek": 969.11,
+    "clearedPerWeek": 238.51,
+    "wrongPerWeek": 70.24,
+    "wrongRate": 0.29
+   }
+  },
+  "docs_only_clear10": {
+   "cfg": {
+    "assign": [
+     "W_Validate application",
+     "W_Call incomplete files"
+    ],
+    "review": 0.5,
+    "clearShare": 0.1,
+    "spot": 0.1
+   },
+   "usualHours": 362.99,
+   "weeks": 47,
+   "today": {
+    "hoursPerWeek": 368.16,
+    "savedPerWeek": 0,
+    "savedShare": 0,
+    "surgeWeeks": 8,
+    "agentItemsPerWeek": 0,
+    "heldPerWeek": 0,
+    "clearedPerWeek": 0,
+    "wrongPerWeek": 0,
+    "wrongRate": 0
+   },
+   "draft": {
+    "hoursPerWeek": 263.93,
+    "savedPerWeek": 104.22,
+    "savedShare": 0.28,
+    "surgeWeeks": 0,
+    "agentItemsPerWeek": 1207.62,
+    "heldPerWeek": 0,
+    "clearedPerWeek": 0,
+    "wrongPerWeek": 0,
+    "wrongRate": 0
+   },
+   "clear": {
+    "hoursPerWeek": 258.21,
+    "savedPerWeek": 109.94,
+    "savedShare": 0.3,
+    "surgeWeeks": 0,
+    "agentItemsPerWeek": 1207.62,
+    "heldPerWeek": 1087.79,
+    "clearedPerWeek": 119.83,
+    "wrongPerWeek": 31.9,
+    "wrongRate": 0.27
+   }
+  }
+ }
+}

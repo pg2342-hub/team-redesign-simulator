@@ -1,0 +1,76 @@
+{
+ "W_Validate application": {
+  "items": 39012,
+  "base_rate": 0.5909,
+  "auc": 0.6912,
+  "clear_curve": [
+   {
+    "clear_share": 0.1,
+    "cleared": 3902,
+    "wrong": 1336,
+    "wrong_rate": 0.3424
+   },
+   {
+    "clear_share": 0.2,
+    "cleared": 7803,
+    "wrong": 3026,
+    "wrong_rate": 0.3878
+   },
+   {
+    "clear_share": 0.3,
+    "cleared": 11704,
+    "wrong": 4770,
+    "wrong_rate": 0.4076
+   },
+   {
+    "clear_share": 0.4,
+    "cleared": 15605,
+    "wrong": 6600,
+    "wrong_rate": 0.4229
+   },
+   {
+    "clear_share": 0.5,
+    "cleared": 19506,
+    "wrong": 8630,
+    "wrong_rate": 0.4424
+   }
+  ]
+ },
+ "W_Call incomplete files": {
+  "items": 23055,
+  "base_rate": 0.3492,
+  "auc": 0.6301,
+  "clear_curve": [
+   {
+    "clear_share": 0.1,
+    "cleared": 2306,
+    "wrong": 514,
+    "wrong_rate": 0.2229
+   },
+   {
+    "clear_share": 0.2,
+    "cleared": 4611,
+    "wrong": 1069,
+    "wrong_rate": 0.2318
+   },
+   {
+    "clear_share": 0.3,
+    "cleared": 6917,
+    "wrong": 1660,
+    "wrong_rate": 0.24
+   },
+   {
+    "clear_share": 0.4,
+    "cleared": 9222,
+    "wrong": 2330,
+    "wrong_rate": 0.2527
+   },
+   {
+    "clear_share": 0.5,
+    "cleared": 11528,
+    "wrong": 3034,
+    "wrong_rate": 0.2632
+   }
+  ]
+ }
+}
